@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>HPR Knowledge Base – demo</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64;
+    --line: #e2e0d8; --accent: #2f6f4f; --accent-ink: #ffffff; --tool: #f0efe8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a09f97;
+      --line: #34332e; --accent: #5fae86; --accent-ink: #0f1a14; --tool: #272723;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header, main, footer, form { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; padding-bottom: 8px; }
+  header h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  main { flex: 1; overflow-y: auto; padding-top: 12px; padding-bottom: 12px; }
+  .msg { margin: 14px 0; }
+  .msg.user .bubble {
+    background: var(--accent); color: var(--accent-ink);
+    margin-left: auto; max-width: 85%; width: fit-content;
+    border-radius: 14px 14px 4px 14px; padding: 9px 14px;
+    white-space: pre-wrap;
+  }
+  .msg.assistant .bubble {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px 14px 14px 4px; padding: 10px 16px;
+  }
+  .bubble > :first-child { margin-top: 0; }
+  .bubble > :last-child { margin-bottom: 0; }
+  .bubble h1, .bubble h2, .bubble h3, .bubble h4 { font-size: 1.02rem; margin: 14px 0 6px; }
+  .bubble p { margin: 8px 0; }
+  .bubble ul, .bubble ol { margin: 8px 0; padding-left: 22px; }
+  .bubble code { font-size: 0.88em; background: var(--tool); padding: 1px 5px; border-radius: 4px; }
+  .bubble pre { background: var(--tool); padding: 10px; border-radius: 8px; overflow-x: auto; }
+  .bubble pre code { background: none; padding: 0; }
+  .bubble a { color: var(--accent); }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .tool {
+    font-size: 0.8rem; color: var(--muted); background: var(--tool);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
+  }
+  .tool b { font-weight: 600; color: var(--ink); }
+  .thinking { color: var(--muted); font-style: italic; }
+  .error { color: #b3261e; }
+  .intro { color: var(--muted); margin: 8px 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 0.9rem; cursor: pointer; text-align: left;
+    background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px;
+  }
+  .chip:hover { border-color: var(--accent); }
+  form { display: flex; gap: 8px; padding-top: 10px; padding-bottom: 6px; }
+  textarea {
+    flex: 1; resize: none; font: inherit; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; min-height: 46px; max-height: 160px;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button[type=submit] {
+    font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 12px; padding: 0 18px;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .status { font-size: 0.8rem; color: var(--muted); padding: 0 16px 4px; max-width: 760px; margin: 0 auto; width: 100%; }
+  footer {
+    font-size: 0.85rem; color: var(--muted);
+    border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: 16px;
+  }
+  footer details summary { cursor: pointer; color: var(--ink); }
+  footer code { background: var(--tool); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+  footer ol { padding-left: 20px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hacker Public Radio Knowledge Base</h1>
+  <p>Ask Claude about nearly 5,000 HPR episodes: their hosts, series, community comments and transcripts.</p>
+</header>
+
+<main id="log" aria-live="polite">
+  <div id="welcome">
+    <p class="intro">Claude answers by searching the HPR archive through an MCP server. Try one of these:</p>
+    <div class="chips">
+      <button class="chip">Which episodes cover amateur radio, and who hosted them?</button>
+      <button class="chip">Find shows where hosts talk about self-hosting a home server</button>
+      <button class="chip">Summarise the most recent five episodes</button>
+      <button class="chip">Who has recorded the most episodes about Linux?</button>
+      <button class="chip">Search the transcripts for discussions of the Raspberry Pi Pico</button>
+    </div>
+  </div>
+</main>
+
+<div class="status" id="status"></div>
+<form id="form">
+  <textarea id="input" rows="1" placeholder="Ask about HPR episodes, hosts or topics…" required></textarea>
+  <button type="submit" id="send">Ask</button>
+</form>
+
+<footer>
+  <details>
+    <summary>Use this knowledge base from your own AI tools</summary>
+    <p>This page is just one client. The same MCP server is public, so any tool that supports remote MCP servers can connect to it directly:</p>
+    <p><code id="mcp-url"></code></p>
+    <ol>
+      <li><b>Claude</b> (claude.ai or the desktop app): Settings → Connectors → Add custom connector, then paste the URL.</li>
+      <li><b>Other MCP clients</b> (Cursor, VS Code, ChatGPT developer mode, …): add a remote MCP server with that URL (SSE transport).</li>
+    </ol>
+    <p><b>Be patient on first connect:</b> the public server is on a free hosting plan that goes to sleep when it hasn't been used for a while. Waking it up can take a minute, so if your tool times out or reports an error, wait a moment and try again.</p>
+    <p id="repo-line" hidden>Source code: <a id="repo-link" rel="noreferrer"></a></p>
+  </details>
+  <p>This is a private demo with a limited budget, so please don't share the link.</p>
+  <p>Uses two cookies, solely for access and fair-use limits. No tracking.</p>
+</footer>
+
+<script>
+const log = document.getElementById('log');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const statusEl = document.getElementById('status');
+const history = [];
+let busy = false;
+
+const TOOL_LABELS = {
+  search_episodes: 'Searching episodes',
+  get_episode: 'Reading episode',
+  search_transcripts: 'Searching transcripts',
+  get_host_info: 'Looking up host',
+  get_series_info: 'Looking up series',
+};
+
+function setRemaining(n) {
+  if (typeof n === 'number') statusEl.textContent = `${n} question${n === 1 ? '' : 's'} left today`;
+}
+
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  document.getElementById('mcp-url').textContent = cfg.publicMcpUrl;
+  if (cfg.repoUrl) {
+    const a = document.getElementById('repo-link');
+    a.href = cfg.repoUrl; a.textContent = cfg.repoUrl;
+    document.getElementById('repo-line').hidden = false;
+  }
+  setRemaining(cfg.remaining);
+}).catch(() => {});
+
+// --- minimal, escaping Markdown renderer --------------------------------
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noreferrer">$2</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[^_\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
+}
+function renderMarkdown(src) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  let html = '', list = null, para = [];
+  const flushPara = () => { if (para.length) { html += `<p>${inline(para.join(' '))}</p>`; para = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      flushPara(); closeList();
+      const code = [];
+      while (++i < lines.length && !/^```/.test(lines[i])) code.push(lines[i]);
+      html += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+      continue;
+    }
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
+      flushPara(); closeList();
+      html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
+    } else if ((m = line.match(/^\s*[-*+]\s+(.*)/)) || (m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
+      flushPara();
+      const type = /^\s*\d/.test(line) ? 'ol' : 'ul';
+      if (list !== type) { closeList(); html += `<${type}>`; list = type; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else if (!line.trim()) {
+      flushPara(); closeList();
+    } else {
+      closeList(); para.push(line.trim());
+    }
+  }
+  flushPara(); closeList();
+  return html;
+}
+
+// --- chat ---------------------------------------------------------------
+function addMessage(role) {
+  document.getElementById('welcome')?.remove();
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  wrap.appendChild(bubble);
+  log.appendChild(wrap);
+  return bubble;
+}
+function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+function describeTool(name, inputObj) {
+  const label = TOOL_LABELS[name] || name;
+  const i = inputObj || {};
+  const detail = i.query || (i.terms && i.terms.join(', ')) || (i.episodeId && `HPR${String(i.episodeId).padStart(4, '0')}`)
+    || i.hostName || (i.hostId && `#${i.hostId}`) || (i.seriesId && `#${i.seriesId}`) || i.tag || '';
+  return { label, detail: String(detail).slice(0, 60) };
+}
+
+async function ask(question) {
+  if (busy || !question.trim()) return;
+  busy = true; sendBtn.disabled = true;
+  history.push({ role: 'user', content: question.trim() });
+  addMessage('user').textContent = question.trim();
+  input.value = ''; autosize();
+
+  const bubble = addMessage('assistant');
+  const toolsEl = document.createElement('div');
+  toolsEl.className = 'tools';
+  const textEl = document.createElement('div');
+  textEl.innerHTML = '<p class="thinking">Thinking…</p>';
+  bubble.append(toolsEl, textEl);
+  scrollDown();
+
+  let answer = '';
+  let failed = false;
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+    });
+    if (!res.ok || !res.body) {
+      let msg = `Request failed (${res.status}).`;
+      try { msg = (await res.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        const ev = (chunk.match(/^event: (.*)$/m) || [])[1];
+        const dataLine = (chunk.match(/^data: (.*)$/m) || [])[1];
+        if (!ev || !dataLine) continue;
+        const data = JSON.parse(dataLine);
+        if (ev === 'text') {
+          answer += data.delta;
+          if (answer.trim()) textEl.innerHTML = renderMarkdown(answer);
+        } else if (ev === 'tool') {
+          const { label, detail } = describeTool(data.name, data.input);
+          const t = document.createElement('span');
+          t.className = 'tool';
+          t.innerHTML = `<b>${esc(label)}</b>${detail ? ' · ' + esc(detail) : ''}`;
+          toolsEl.appendChild(t);
+          if (!answer.trim()) textEl.innerHTML = '<p class="thinking">Reading the archive…</p>';
+        } else if (ev === 'done') {
+          setRemaining(data.remaining);
+        } else if (ev === 'error') {
+          throw new Error(data.message);
+        }
+        scrollDown();
+      }
+    }
+  } catch (err) {
+    failed = true;
+    const p = document.createElement('p');
+    p.className = 'error';
+    p.textContent = err.message || 'Something went wrong.';
+    if (!answer.trim()) textEl.innerHTML = '';
+    textEl.appendChild(p);
+  }
+  if (answer.trim() && !failed) {
+    history.push({ role: 'assistant', content: answer.trim() });
+  } else {
+    history.pop(); // keep user/assistant turns paired
+  }
+  busy = false; sendBtn.disabled = false;
+  scrollDown();
+  input.focus();
+}
+
+function autosize() {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+}
+input.addEventListener('input', autosize);
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+});
+form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
+</script>
+</body>
+</html>
