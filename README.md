@@ -264,6 +264,34 @@ knowledge_base/
     └── ...
 ```
 
+### Updating the Data
+
+New HPR episodes appear daily, so the bundled data goes stale. To refresh it:
+
+```bash
+npm run update-data -- --dry-run   # fetch and validate, write nothing
+npm run update-data                # update metadata and add new transcripts
+```
+
+(or run `python3 scripts/update_data.py` directly; it needs only Python 3, `sed` and `awk`.)
+
+The script:
+
+1. Downloads HPR's canonical database dump (`https://www.hackerpublicradio.org/hpr.sql`) into
+   `cache/` (re-used for 24h; `--refresh-sql` forces a new download), converts it to SQLite with
+   the vendored `scripts/vendor/mysql2sqlite`, and regenerates `hpr_metadata/*.json`.
+2. Downloads HPR's official transcript for each released episode that has no
+   `hpr_transcripts/hprNNNN.txt` yet.
+
+Existing transcripts are never overwritten. Most of the older ones were produced locally from the
+source audio and may be higher fidelity than the official ones. Downloads are written to a
+temporary file and moved into place atomically, so a partial file is never left behind.
+Responses are discarded unless they are a complete `200 text/plain` UTF-8 body that doesn't look
+like an HTML/XML error page. Transcripts that HPR hasn't published yet (403/404) are reported and
+retried on the next run. Metadata isn't written if many existing records would disappear, unless
+you pass `--force`. Other options include `--skip-metadata`, `--skip-transcripts`,
+`--from N`, `--to N` and `--limit N`; see `--help`.
+
 ## Deployment
 
 The HTTP/SSE server (`server-http.js`) is designed for public deployment with graceful degradation features:
@@ -330,6 +358,7 @@ Returns:
 - `index.js` - Stdio MCP server (for local use)
 - `server-http.js` - HTTP/SSE MCP server (for network deployment)
 - `data-loader.js` - Data loading and searching functionality
+- `scripts/update_data.py` - Refreshes metadata and transcripts from HPR (see [Updating the Data](#updating-the-data))
 - `package.json` - Node.js package configuration
 
 ### Extending the Server

@@ -1,0 +1,264 @@
+Episode: 4738
+Title: Programmable Logic Controls - Episode 4
+Source: https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4738/hpr4738.mp3
+Transcribed: 2026-12-06 11:58:17 (official HPR transcript)
+
+---
+
+This is Hacker Public Radio Episode 4738, for 2026-09-30
+Today's show is entitled, "Programmable Logic Controls - Episode 4 "
+The host is Whiskeyjack and the duration is 00:29:37
+The flag is Clean, and the license is CC-BY-SA
+The summary is "A brief overview of industrial control systems."
+introduction. This is the fourth episode in an eight-part series. In the previous
+episode, we looked at the Alabama Bradley PLC II, one of the very early
+successful programmable logic controllers. In this episode, we will look at
+another early PLC, the Siemens S5 series, and use it as an example of both
+how PLCs became more sophisticated, as well as an example of a different approach
+to the overall software architecture. Again, I will only touch on this topic
+lightly. This is not a course on how to program PLCs. However, I will give you
+enough technical detail to give you a rough idea of what they were like. S5
+historical background. Siemens are the largest PLC vendor on a global basis
+and have been since the early days. Their first PLC was the S3 released in 1975,
+two years before Alan Bradley released the PLC II. There seems to be almost no
+information available on the S3, so I can't say much about it. In 1978 or 1979,
+sources are on clearable exact date. Siemens released the S5 series. This was
+a huge step forward in capability and was the foundation of their PLC product
+line until replaced by the S7 series in the bid 1990s. In this episode, I will
+focus on the use series which were an upgrade to the original S5. A complete
+family of PLCs. Fullly developed, the Siemens S5 series was a complete family
+of products covering the entire size spectrum from smallest to largest. Siemens
+covered the entire industrial control market and there was almost nothing they
+didn't have somewhere in their catalog. You could spend an entire career using
+nothing but Siemens products for everything. At the lowest end, were the S5
+series consisting of the S510010210390 and 95. These covered everything from the
+small shoebox all in one form factor to one which overlapped the midrange in
+terms of capability except for their compact IO cards which were smaller and
+slower than the full size models. The S5 115 formed the midrange coming in a full
+size form factor in terms of packaging and rack size. The S5 135 and S51555
+extended the S5 115 in terms of speed and memory. In this episode, I will focus on
+the lower end S5100 series for the sake of simplicity and will not make any
+reference to any additional capabilities of the larger models. It would be much
+too time-consuming and confusing to try to cover everything and there wouldn't
+be much point to it anyway. Data memory types. If you recall the previous
+episode, the Alan Bradley PLC2 had a data table or memory system that was a
+single linear range of memory with all IO and internal capabilities mapped into
+fixed numerical addresses. Alan Bradley were to abandon this approach in
+their later PLC5 series, introduced in the mid to late 1980s, but we won't
+cover that here. The Siemens S5 series, however, took their approach of having
+different types of memory addresses for different purposes. I will describe those
+for the S5100 series now and put it output addresses. The standard IO modules
+for these compact PLCs had 8 inputs or 8 outputs per IO module. These modules
+plug into a flat bus as opposed to an enclosed rack with slots numbered from
+0 through 31 in decimal. Each of these slots had an associated byte number and
+each IO point on the individual modules had a bit number. Input an output
+addresses had the following format, letter number, decimal point number. The letter
+was either I or Q. I indicated inputs Q indicated outputs. The first number
+was the byte number, which corresponded to the physical IO module slot. The
+second number was the bit number within the byte starting from 0. So I 2.3
+indicated an input module located in the third slot numbered from 0 and
+addressed the fourth input numbered from 0 on that module. Outputs work the
+same way. For example Q5.1 analog module could be located in slots 0 through
+7. Analog if you recall refers to voltages which have varying levels rather
+than just on or off, again represent things like temperature. Each analog module was
+assigned 8 bytes per slot, starting at address 64 and going up to 127. In practice, many
+of these so-called analog modules had nothing to do with actual analog voltages, but
+rather any advanced module which needed more address space was used here. Even later,
+high density digital IO used these addresses. Each of these addresses could be
+addressed as bytes or words. In this case, input bytes were indicated by an IB
+prefix and input words were indicated by an IW prefix. Output bytes used a QB
+prefix and output words used a QW prefix. Flags, flags are individual bits of
+internal memory that is used for storing intermediate logic values. These began with
+an F prefix. An S5103 had a total of 2048 numbered from F0.0 to F255.7. Counters
+counters started with a C prefix. An S5103 had 128 of these numbered from C0
+to C127. Timers, timers started with a T prefix. An S5103 had 128 of these numbered
+from T0 to T127. Data blocks, programs needing to deal with byte and word memory
+could create what were known as data blocks. These were blocks of PLC memory that
+could be created at the discretion of the programmer. An S5103 could have a maximum of
+254 data blocks numbered from DB2 to DB255. To additional data blocks were reserved
+for the PLCs internal operations. Data blocks could contain up to 255 16 bit words.
+However, the actual number and size of data blocks would in practice be limited by available
+memory. Even 20 kilobytes was considered to be a large memory and this had to be shared
+with the program. A data block would be called to make it the current data block. Then
+individual words could be addressed with the DW prefix. For example, DW5. Program blocks.
+If you recall with the PLC2, there was a main program and a series of optional numbered
+subrogames. In the S5, programs were split into blocks. These were organization blocks,
+program blocks, function blocks, sequence blocks. An S5103 could have up to 256 of each
+of these blocks. Organization blocks. When the PLC started up, it would look for organization
+block 1 and begin execution there. You could consider this to be the equivalent of the
+main function in a C program. Organization blocks had an OB prefix, for example, OB1. With
+a very simple program in a very small PLC, all of the program lodging could simply be put
+in OB1. However, with larger programs, it was convention to put the logic in subrogames
+and simply have OB1 call each subroutine. Program blocks. These had a PV prefix, for example,
+PV10. Normal ladder logic style programming would go in these. It was convention to split up
+a program into pieces and put each piece in its own program block. Normal practice would have
+a program block corresponding to a particular part of the machine. Function blocks. These had an
+FB prefix, for example, FB64. Function blocks differed from program blocks in that they could
+take parameters. This allowed you to write an FB that could perform some sort of complex data
+transformations and reuse it by calling it with different parameters. Some instructions could
+only be used at FBs, not in other types of blocks. There were also built in FBs in some CPU
+models, which performed certain operations, such as converting BCD to normal integer. Sequence
+blocks. These had an SB prefix, for example, SB25. These were like PVs, but were intended for
+controlling sequences of operations, where each SB performed a single step of the sequence,
+and multiple blocks were used to complete a full sequence. Programming languages. The S5 series
+offered for different programming languages. These were later abbreviated as LAD or LAD,
+Statement List abbreviated as STL, Control System Flow Chart, abbreviated as SCF,
+Graph5. You should be familiar with LAD, if you listen to the previous episodes.
+Briefly, however, it is a graphical programming language, which followed the appearance
+of electrical LAD or wiring diagrams, which were familiar to engineers, technicians, and
+electricians, working with manufacturing equipment. Statement List is a text-based programming
+language, which resembles the assembly language for an abstract processor architecture.
+Bullying logic results were calculated and saved on a stack, while integer values were operated
+on directly from memory or in two accumulators, ACCU-1, and ACCU-2. Control System Flow Chart
+is a graphical language that takes the form of rectangular blocks with one or more inputs
+and an output. These blocks are laid out on a screen, and then wired together, or the
+like logic gates in an electronic schematic. Graph5 is Siemens' implementation of the graph
+set that is the GraphFunctional to command ATAP Transitions, IEC 60848 Flow Chart Standard.
+The IEC are the International Electrotectical Commission and International Standards Organization.
+I will focus on LADER and Statement List, as EASER by far, the most commonly used,
+and we have limited time to discuss DS5. Statement List, as mentioned above,
+Statement List can be thought of as the assembly language for an abstract CPU architecture.
+The firmware in the S5 PLC will run the instructions in an interpreter.
+The RLO, Boolean, or bit-oriented instructions, operate on a logic stack known as the RLO,
+or result of logic operation. Boolean operations typically take one operand.
+When a Boolean operation is executed, if the RLO is empty, it simply loads the operand onto the RLO.
+If the RLO is not empty, then the instruction is executed using the operand
+and the RLO, and the result places the value on the top of the RLO stack.
+Some Boolean instructions do not take an operand, or rather work on the two top most values
+on the RLO. If you are familiar with languages such as fourth, this should sound very familiar.
+The accumulators. Word-oriented instructions work on two accumulators,
+a CCU1 and a CCU2. A load instruction will load a word or byte value from a memory location or
+constant into a CCU1. The value that was in a CCU1 then gets shifted into a CCU2.
+A transfer instruction will write the value in a CCU1 to memory.
+The remaining word-oriented instructions will operate on the values in a CCU1 and a CCU2
+and place the results in a CCU1 overwriting the existing contents.
+So for example, an add instruction will add the value in a CCU2
+to the value in a CCU1, leaving the sum in a CCU1. As mentioned above,
+latter is a graphical programming language, which has the appearance of an electrical control
+ladder diagram, as used with actual relays. This is by far the most common programming language
+used with PLCs. A latter program, however, is just another way of presenting statement list.
+To put it another way, a statement list program can be displayed on a computer screen
+as either lines of text or as graphical symbols laid out in a meaningful pattern.
+All valid ladder programs can be represented as statement list.
+However, not all valid statement list sequences can be represented as ladder.
+Statement list is inherently more flexible than ladder, which means that you simply can't always translate
+both ways fully. Nonetheless, most typical control logic can be represented as ladder,
+and latter is to prefer representation, as it is quicker to understand at a glance
+when debugging a program or hardware problem. On the other hand, some statement list instructions
+have no ladder equivalent, or the algorithm may not lend itself to being represented in ladder.
+In these cases, normal practice is to put the simple control logic in ladder in program blocks
+and put the non-translatable statement list logic in function blocks.
+Control system flow chart and graph 5. Like ladder, CSF and graph 5 are actually implemented in
+statement list, and many of the considerations mentioned above apply to those as well.
+However, I won't go into any further details on these here.
+Programming software and hardware. There were two ways of entering a program into an S5 PLC.
+One way was the handheld programming terminal. The other was via the step 5 programming software.
+Handheld terminal. Like many, if not most PLC vendors, Siemens sold a handheld programming terminal.
+There were a series of these, an example being the PG605. This was a box like a large calculator,
+which had buttons and a small display. The buttons correspond to various instructions
+at a numeric keypad and the display would show the current instruction being entered.
+To use it, you would plug a cable attached to the handheld terminal into the programming port
+on the front of the PLC CPU module. You could then enter or view the program one instruction at a time.
+Step 5 programming software. The other way of programming was to use software
+running on a PC. Siemens called their software step 5. This was an integrated editing and debugging
+program. Originally, it ran on CPM. Siemens sold their own portable PCs with the software
+preloaded and with additional built-in hardware features such as an e-prong burner. These computers
+were known as PG's. Step 5 was later ported to MSDOS by running it on a CPM emulator,
+which people would use to run it on an off-the-shelf PC such as a laptop.
+Later still, a native MSDOS port was produced. This had modes for statement list,
+ladder, and control system flow chart. Graph 5 was a separate program. You could toggle between
+SDL, LAD, and CSF modes, and if a software could translate what was there from one mode to another,
+it would. The PC would be connected to the PLC by a cable, which had an interface box in the middle.
+This could be used to download a program to the PLC, upload a program to take a backup,
+modify a running program, or debug a running program. Instructions. I won't list all the instructions
+as I would take too long. I will instead give a brief overview of them. I will deliberately skip
+over obscure instructions that would take too long to explain. Basic operations. Boolean operations.
+There is a full set of Boolean operations, including AND, AND, NOT, OR, or NOT,
+SET, RESET, and assign. The assign operation would assign the RLO value to the address of the specified
+operand. Load and transfer. The load instruction would load the value of a memory address
+word or byte or a constant into a emulator 1. There are about 2 dozen variations on the load instruction.
+The transfer operation would write a word or byte from a emulator 1 into memory.
+There are about a dozen variations of the transfer operation.
+Timers and counters. There are 5 different types of timers. Timers take the value in a
+accumulator 1 as they are preset when started. There are up counters and down counters,
+which count up and down respectively. Again, these take the value in a accumulator 1
+as the preset. Arithmetic operations. The only native arithmetic operations in the S5100
+use series are addition and subtraction. These add or subtract the values in a accumulator 1 and 2.
+Another set of add instructions allows adding a constant. However, the 103 and 95 CPUs
+offered integer multiply and divide as integrated function blocks, FB242 and FB243.
+You would call these function blocks with desired parameters and they would return their results
+in other parameters. Comparison operations. There are a complete set of integer comparison operations
+which operate on the values in the two accumulators. These include greater than,
+greater than or equal to, et cetera. The Boolean result would be saved on the RLO.
+Block call and return. There is a complete set of unconditional and conditional
+call operations to call all of the various types of blocks. There are also unconditional and
+conditional return operations. Calling a data block makes it the current data block for
+load and transfer operations on data words. Nop or no up. As implied, these instructions have no result.
+Stop. This stops the program executing. Binary word operations. These operated on words
+in the accumulators. These include and or x or shift left and shift right.
+Bit operations. These tests set or reset individual bits in data words or in
+timers encounters. Conversion operations. There are instructions to perform one's
+complement or two's complement of the value in a accumulator one. Jump operations. There are
+unconditional and conditional operations to jump forward or back to a label. This is equivalent
+to a go-to operation. In direct addressing or do operations. These instructions allow jumping
+to a block or selecting a data word or flag word according to a number stored in another address.
+Essentially, these instructions are like pointers. Miscellaneous. There are also various
+other instructions that do things like copy blocks of words or swap the contents of the accumulators.
+Other instructions. There are still more instructions which I have skipped over
+as it would take too much time to explain them. Instruction summary. As you can see,
+the S5 PLC offers a very comprehensive set of operations that go well beyond what both people
+would think of as what a PLC does. This is a very powerful instruction set. On the one hand,
+this is a good thing. As you can do nearly anything. On the other hand, this is a bad thing
+as some people take this as licensed to do nearly anything. In the hands of the wrong person,
+this result in a complex mass of spaghetti code that not even the person who wrote it can figure
+out later. This goes against the philosophy of PLC programming which is to make things as simple
+and obvious as possible. With a PLC program, perfection of the achieved not when it has as many
+advanced features as possible, but rather when it is not possible to make it any simpler.
+While Siemens gave the programmer a range of powerful low-level instructions from which you could
+construct nearly anything, many other vendors took a different approach. They instead studied
+what was needed in major market segments and provided the programmer with instructions
+that operated at a higher level of abstraction, allowing programs to be written in less time
+and with fewer instructions. Executions speed. Executions speed of instructions varied
+depending on the PLC CPU model. Here are some typical values for the low-end S5100 series CPUs.
+A Boolean and instruction executed in 70 microseconds on an S5100U or in 4 microseconds on an S5102U
+or in 1.6 microseconds on an S5103U. Adding two words and accumulators
+executed in 55 microseconds on an S5100U or in 23 microseconds on an S5102U or in 1.6 microseconds
+on an S5103U. The S5103U had a custom logic co-processor chip known as the M5.
+Instructions that were executed on the M5 co-processor tended to take a uniform 1.6 microseconds.
+However, complex instructions that were not executed on the M5 co-processor were often slower
+than on CPUs that didn't have a co-processor such as the 100 or 102. I suspect this is due to
+some sort of overhead in relating to coordination of the two processors. However,
+most instructions in a normal program are Boolean logic, so very fast Boolean execution time
+is what matters. Since every instruction is executed, every scan cycle, large programs require
+faster instruction execution in order to keep up with demand. The S7 series replaces the S5.
+In the mid-1990s, Siemens began introducing the S7 series, which would ultimately replace the
+S5, although that took a number of years to happen. The hardware was all new, but from a programmer's
+perspective, the S7 was an evolution of the S5. Some statement list instructions were dropped
+and others were added. Most of the basic concepts, however, remained the same.
+Porting an S5 program to an S7 was a complete rewrite, but it was a fairly straightforward one.
+The exception to this was the S7 200 series, which came to Siemens from the outside as part of their
+takeover of the PLC division of Texas Instruments. The S7 200 was an American knockoff of a
+Japanese PLC and sold as a German product. It was nonetheless an excellent PLC and sold in very large
+numbers. The S7 200 was eventually replaced by something that was compatible with the rest
+of the S7 line. The S7 series has gone through a number of hardware revisions and remains Siemens
+being PLC line today. It can via the S5 traces lineage back to the 1970s and the early days
+of PLCs. Other developments, Japanese PLC vendors. I haven't covered any Japanese PLC vendors
+in the same way that I covered the PLC 2 or S5. I had planned on doing another episode on one,
+but I don't think that it would really add much to what we have already discussed. However,
+PLCs from Japan are among the top sellers worldwide and are generally highly regarded.
+Pace of innovation. In terms of general history across the industry, in the early days of PLCs,
+evolution was fairly rapid. Later on, innovation slowed down as compatibility with the existing
+install base became a bigger factor. Technology has become fairly static, but that isn't necessarily
+a bad thing from a business perspective. I will return to this subject later, however.
+Conclusion. In this episode, we covered the Siemens as five series of PLCs.
+We covered the history of the S5. It's memory and addressing the different types of subroutines,
+programming languages, the instructions, and how it was succeeded by the S7 series.
+We saw how PLCs had rapidly evolved from their very early relay replacement origins
+to become powerful programmable devices. In the next episode, we will look at IOM modules
+and how they allow a PLC CPU to interface the hardware and control machines.
+This has been the fourth episode in an eight-part series.
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+Today's show was contributed by a HPR listener like yourself.
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.

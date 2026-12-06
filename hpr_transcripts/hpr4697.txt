@@ -1,0 +1,89 @@
+Episode: 4697
+Title: Correcting the Dates of Files
+Source: https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4697/hpr4697.mp3
+Transcribed: 2026-12-06 11:57:20 (official HPR transcript)
+
+---
+
+This is Hacker Public Radio Episode 4697, for 2026-08-04
+Today's show is entitled, "Correcting the Dates of Files"
+The host is Vance and the duration is 00:11:57
+The flag is Clean, and the license is CC-BY-SA
+The summary is "Making file modification times of photos match their names"
+Hi there, I'm Vance and this is not a Unix Curio.
+Instead, today I'll talk about a situation I experienced recently where Unix tools proved very useful.
+A relative had an old mobile phone running Android that stopped connecting to the carrier's network and bought a new one to replace it.
+I took on the job of trying to copy their files, consisting of just photos and videos off of the old phone.
+Google Software was desperate to convince me to upload everything to the cloud, but I wasn't interested.
+It offered the option of copying the files over to an SD card, but failed on repeated attempts to do that.
+The option I tried next was to transfer them to another device via Bluetooth.
+That one did actually work, although it was slow, and would only handle sending about 100 files at a time.
+They came over to my laptop, okay, but the problem with that method was that all of the file times were set to the time when they were transferred.
+I'm not super familiar with how mobile apps manage metadata, but would presume that they look to file times for organizing photos by date.
+Fortunately, the names of each of the files included the date and time they were created.
+I recognized that I could write a bit of shell script to parse the file names and set the file times accordingly.
+While there were over 800 files, the good news is that there were only three different categories of file names, so the logic to extract the information needed was relatively simple.
+Each file had eight numerical digits representing the date and six digits representing the time.
+It would definitely be an option to come up with a more sophisticated parser that could handle a wider variety of file names, but I went the lazy way and just handled those three cases.
+Another nice aspect was that none of the file names contained spaces, which allowed me to be a bit less careful when using them in command lines.
+I didn't need to worry about time zones, because my laptop was set to the same time zone as the phone.
+Also, if a time was off by a few hours, it wouldn't make a practical difference.
+I considered all as an option.
+See, whiskey jacks comment on hacker public radio episode 4657, but realized it has no built-in way to change file times, so I set it aside.
+Don't worry, I will come back to that later.
+My approach was to use an if then shell construct to choose how to treat the three categories of file names.
+For the if condition, I fed the file name into the grep hyphen q command with an appropriate regular expression to test whether it matches.
+The hyphen q option to grep causes it not to output anything.
+It returns a zero exit status if there's a match and a status greater than zero if there isn't.
+Then there is an LF statement with another grep hyphen q test for the second category of file names.
+If you're familiar with other programming languages, you might know the else if statement in shell language, it is spelled LF ELIF.
+Finally, an else statement is followed by the command to run for all other file names.
+The whole thing is wrapped in a for loop that runs over all the files in the current directory.
+The touch command when used with the hyphen t option can be given a string consisting of the year month day hour minute and second.
+These are all numerals that are run together except that a period sits between the minute and second.
+So we need a way to extract these numbers and to insert the period.
+That's where the cut utility comes in.
+It can be given a set of characters to select and I specified a different set representing the appropriate ones depending on which category a file name fit into.
+To insert the period, I used said to replace the last two characters with a period followed by those two characters.
+See the show notes for this script and all the others mentioned in this episode.
+The script ran over all the files in less than 15 seconds and correctly set the file time on each.
+Job done, right?
+Well, after I did this, it struck me that there was room for improvement.
+The script would probably run more quickly if I used a case construct instead of an if construct that called grip multiple times.
+While the pattern matching notation used with case is not as flexible and can handle fewer situations.
+Then the regular expression syntax available with grip in this case, see what I did there, it is sufficient.
+Testing it out using case reduced the running time by 45%.
+The exact same cut and said commands can be used to construct the option argument for touch.
+I couldn't completely put oc out of my mind though and I eventually came up with an oc script for the same purpose.
+This is far faster probably because everything can be done within oc except actually modifying a file time, which is possible using the system function to call touch.
+I was able to knock 90% off the running time, which for 800 files isn't a big deal, but might make a difference if you have hundreds of thousands of files.
+The oc scripts are also included in the show notes for this episode.
+A further optimization that came to me later was to not call system from within oc, but to instead just have oc print out a set of command lines.
+These can then be piped to a shell to actually be executed.
+This cut the running time down by 95% compared to my original script.
+It is probably true that this could have been carried out just as easily on windows using Microsoft's power shell.
+I'm not very familiar with it, but would imagine, or at least hope, that it includes commands for managing these basic things like text manipulation and modifying file times.
+If you are stuck in an environment where you don't have a unix-like system available, investigate how to accomplish a task with the tools you do have.
+I had the necessary information in the file names to use, that might not be the case in all situations.
+You could look for other sources of dates.
+Most digital cameras will add exif tags to a JPEG file, giving the date and time it was created.
+Hopefully the clock in the camera will be set accurately.
+While there is no standard unix utility to read those tags, free and open source software tools are widely available for that purpose.
+I found one called exif tags that came with the utility exif time, which specifically outputs exif data relating to time.
+The output format was a little trickier to handle, but all was able to manage it with a little coaxing.
+It would be difficult and probably quite boring to try to read out the details of parsing the data, so I'll just refer you to the show notes to see those.
+I would imagine that there's some photo management program out there that I could have used to accomplish this.
+But then I would have had to locate it, verify that it wasn't some malware loaded garbage, download, and install it.
+And chances are it would want to take over all the photos on my laptop.
+Instead, with standard unix tools and shell capabilities like if case, process substitution and pipelines, I was able to complete the task without having to install anything.
+The technique side described can be used in different circumstances and with the output of different utilities.
+My intention was not just to explain how to solve this specific problem, but to hopefully teach you some things that you can apply in many situations.
+Perhaps if you use them to tackle a challenge of your own, you'll record an episode for hacker public radio to share what you know.
+Thanks for listening.
+Don't worry, more unix curios will be coming to hacker public radio, but this topic came up in my life, so I recorded this episode now.
+Please comment on the HPR website if you have any questions.
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+Today's show was contributed by a HPR listener like yourself.
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.

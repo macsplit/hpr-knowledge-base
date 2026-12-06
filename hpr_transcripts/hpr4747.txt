@@ -1,0 +1,259 @@
+Episode: 4747
+Title: UNIX Curio #13 - Replacements for cat
+Source: https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4747/hpr4747.mp3
+Transcribed: 2026-12-06 11:58:30 (official HPR transcript)
+
+---
+
+This is Hacker Public Radio Episode 4747, for 2026-10-13
+Today's show is entitled, "UNIX Curio #13 - Replacements for cat"
+The host is Vance and the duration is 00:25:46
+The flag is Clean, and the license is CC-BY-SA
+The summary is "There's more than one way to do it - or is there?"
+Hi there, I'm Vance and welcome to Unix Curio number 13.
+This series is dedicated to exploring little known and occasionally useful, trinkets lurking
+in the dusty corners of unix-like operating systems.
+I wanted to talk a little about the future of the Unix Curio series.
+Take ahead one minute if you are eager to get to the actual episode.
+This episode is coming out almost two months after the last one.
+Sorry for the delay.
+While I put out the first 12 episodes every two weeks, you should expect future episodes
+to appear less frequently.
+In addition to things becoming busier at my day job and other activities, I have exhausted
+the topics that I am already deeply familiar with.
+I do have some ideas for future episodes, but it will take more research time for me to
+understand them well.
+So I can't write and record those as quickly.
+Thanks very much to those who have commented on past episodes.
+It is very gratifying to see that people have found this series to be interesting.
+Anyway, on two today's actual subject.
+13 is one of my favorite numbers, so I am going to use this episode to indulge myself.
+As part of Unix Curio number 8, that's Hacker Public Radio episode 4657, I went on a little
+flight of fancy and suggested that the calm utility could be used in place of cat.
+On further reflection, I realized that there are quite a few utilities that can do that
+job.
+Almost.
+This episode is the result of me investigating how many possible ways there are to replace
+that functionality with standard utilities.
+Imagine that some prankster has deleted the cat utility from your machine and you need
+a way to restore that capability without reinstalling it.
+I should warn you that as opposed to the rest of the series, this episode will not focus
+heavily on obscure tools and it is unlikely the examples given will be very useful.
+Also I am not going to dive into the history of any of these commands.
+However you might still learn something and it could be a little entertaining to hear about
+the ways some utilities can be twisted to this purpose.
+Let's start by reviewing what the functionality of cat is.
+Under POSIX, all it does is read the data provided on standard input or from each file named
+as an argument and writes it to standard output.
+Briefly, it can cat innate all of the entries.
+The only option required by the standard is hyphen U, which causes cat to write data without
+any delay.
+If that option were not given, the program could choose to buffer the data.
+While many implementations offer additional options that modify the output, I am going
+to completely ignore those and just focus on that one job.
+The files named as arguments are processed in the order in which they are named.
+One or more of these can be a hyphen in which case cat will use the data provided on standard
+input and then continue to the next file in the argument list.
+I will actually narrow things even further and allow discussion of cases where only one
+file is involved or where cat is reading from standard input via a redirection from
+a file.
+I will start off with the too long didn't read conclusion.
+None of the standard utilities are able to fully duplicate its functionality on their
+own.
+Some of them come close but can't quite be relied on in all respects.
+One important reason for this lies with the POSIX definition of a text file.
+This is a file treated as being separated into lines divided by new line characters.
+There are three limitations.
+None of the lines can contain a null byte value zero.
+The lines cannot exceed the maximum line length defined by the system required to be at least
+4,096 bytes including the trailing new line and the file must end with a new line character.
+The last rule is implied by the definition of line which states a new line must appear
+at the end of a line.
+It might seem strange but a text file may contain non-asky data.
+The only restriction on the values of bytes is that they cannot be null.
+Many of the standard utilities are only required to operate on text files and therefore
+cannot necessarily be relied on to handle arbitrary data.
+While a particular implementation might not have these limitations, there is no guarantee
+of that.
+I should note that both cut and paste are only required by POSIX to operate on text files
+but with the exception that the lines can be of any length.
+In addition to cat, the only utilities covered in this episode that are required by POSIX
+to handle any arbitrary file are DD, tail when used with the hyphen C option that's
+C as in Charlie, T, that spelled TE or in the phonetic alphabet, tango, echo, echo, T
+R and UU and code.
+The wording for the compress utility does not specifically say it must handle any file but
+in practice I think this is true.
+However, all of these utilities have at least one limitation of their own.
+They cannot handle more than one file or they can only operate on standard input.
+Some other utilities are able to deal with multiple files, standard input or both but those
+are only required to operate on text files.
+In practice, this typically means that if an input file does not end with a new line character,
+the program will add one to the output, destroying the idea that the output of cat should
+be identical to the input.
+Let's start with the least capable options and work our way towards those that could serve
+as closer drop in replacements.
+The first candidate is a utility that I thought might be persuaded to work but it doesn't
+quite.
+This is an L, a command used to number lines of files or standard input.
+It normally prints the contents of this input and on the left prints the number of each
+line.
+It is possible to turn off the numbering and to set the separator between the numbers and
+the text to a null string.
+However, it does not seem possible to have absolutely nothing up here in front of each
+line.
+The POSX specification states that the HIFENW option can be given to define how many characters
+to the left of each line will be reserved for the line numbers.
+While the default value is 6, it says nothing about what values must be accepted.
+I tested several implementations, specifically from GNU, FreeBSD, NetBSD and Open Indiana,
+which is an open source derivative of System 5, and none of them allow setting the width
+of the space for line numbers to be less than 1.
+Even if it were possible to remove the preceding space entirely, POSX only requires NL to accept
+one file argument and to operate on text files so it would still be limited.
+You can find the actual commands to use in the show notes for this episode.
+Next up are methods that actually work, but are only usable with standard input.
+When combined with input redirection from my file, they can accept a single file and send
+it to standard output.
+The read utility takes a line of input and assigns it to a shell variable.
+It requires a little help however, it can't output what it reads, so it has to be paired
+with something like echo or printf.
+Because it reads input one line at a time, it needs to be used in a loop to read the entirety
+of the data.
+In addition, the IFS shell variable must be set to a null string to prevent read from doing
+field splitting.
+We don't want it to modify the data being read at all.
+There is a shell loop you can find in the show notes that will do the job, except that
+read is only required to handle text files.
+It is not clear to me whether a puzzle allows the shell to have a limit on how much data
+can be stuffed into a variable.
+If it does, that could be a problem, even if your implementation of read can handle lines
+longer than the maximum length.
+The TR utility is another one that only works with standard input.
+It takes the input, replaces any characters in the first string argument with the corresponding
+characters in the second string argument, and sends the result to standard output.
+If the first and second strings are the same, such as TR, a less than symbol, my file, it
+will behave like cat.
+The T command also fits into this category.
+It copies standard input to standard output just like cat does.
+It also sends a copy to any file name arguments given.
+If none of these are present, it just passes the data through untouched.
+You could use T less than symbol, my file, to print a file.
+Be careful, however, not to enter your file name as an argument to T, as that will cause
+it to be overwritten.
+The good news with both TR and T is that they aren't limited to working with text files.
+That's now consider a couple of options that only work on a file, not with standard input.
+In addition, they can only handle one single file.
+This might seem to defeat the purpose of cat, which can combine multiple files, but cat
+is often used with only one file.
+These are Ed and EX to text editors.
+By feeding them their right command sequence on standard input, they can be convinced
+to output the entire file and then exit.
+The appropriate invications are available in these show notes.
+The pausex specification for EX indicates that more than one file name can be given as an
+argument.
+I attempted to take advantage of this with a command line that would feed a set of commands
+over and over to EX, which shouldn't print the first file named as an argument to standard
+output and then move to the next one and print that.
+In my reading of the specification, once the last file has been printed, the next command
+should result in an error, causing the program to exit.
+However, the implementations that I tested don't exit and just stay on the last file, printing
+it out endlessly.
+Perhaps I'm misunderstanding how EX works, but regardless, both it and Ed are only required
+to handle text files, so they can't completely serve in place of cat anyway.
+The following category of replacements is capable of using either standard input or a file,
+but they can only work with one file.
+Let's start with com, which was responsible for me exploring this question in the first
+place.
+The command com my file slash dev slash null will send my file to standard output.
+If you want to use standard input, instead of a file, you need to replace the first file
+name with a hyphen.
+The paste utility works similarly.
+It can only be used with one file because if more are given, it will try to interleave
+the lines of these files together.
+Another possibility is tail.
+When used with the hyphen C plus one option, it outputs the entirety of the file.
+Unlike the other implementations I tried, the net BSD version of tail is capable of
+taking multiple file names as arguments.
+However, in that case, it precedes the content of each file with the file name, like
+head does, so it doesn't produce a clean copy.
+The sort utility used with the hyphen M option, which I talked about in Unix Curio
+11, that's Hacker Public Radio Episode 4687, can also do the job.
+All of these are only required to handle text files by posics, except for tail, which
+must handle any arbitrary file when the hyphen C option is used.
+One more utility that can take either one file or standard input is DD.
+It is a bit different from these others in a couple ways.
+First it writes statistics about the data processed to standard error, so you would need
+to redirect that to slash dev slash null to replicate the behavior of cat.
+To use standard input, no arguments are needed.
+The syntax that DD uses for arguments is unusual compared to other Unix utilities.
+For this purpose, DD, IF equals my file to greater than symbol slash dev slash null would
+be the command to use.
+The compress and UU encode utilities are in the same category, but do a lot more processing
+on the data along the way.
+The purpose of these is described respectively in Unix Curios number 7 and number 1.
+Their output can be piped into a corresponding uncompress or UUD code utility to get back
+the original data and send it to standard output.
+See these show notes for the specific commands to use.
+I should point out that when I tested the UU encode method on FreeBSD 15.0, it didn't work.
+However, it did work on NetBSD 10.1 and Open Indiana 2025.
+Next we have two possibilities that come very close, but don't quite behave exactly
+like cat.
+They send to standard output either the files named as arguments in order, or if there
+are none, standard input.
+However, POSICS does not require them to take a hyphen as an argument representing standard
+input.
+First off, we have said, when called with an empty script, it just prints out the contents
+without any transformations.
+The prep utility works the same way.
+When given an empty regular expression, it treats that as matching anything and prints
+each line of input to standard output.
+Finally we have arrived at the utilities that can fully replace cat, albeit only for text
+files.
+They can be given one or more files, including a hyphen representing standard input, and
+will output them in the order they are given as arguments.
+If no file name arguments are given, they just use standard input instead.
+Starting out, we have OCK.
+While an empty pattern matches every line of input and an empty action prints the entire
+line, POSICS states that if both the pattern and the action are empty, the utility
+is to simply exit without reading or writing anything.
+Therefore, we need to at least provide a pattern or an action.
+A pattern can be shorter.
+Another one that has the capabilities is cut.
+However, as noted earlier, these will add a new line character if the input doesn't
+already end with one, so they aren't exact replacements.
+I was hoping that a simple invocation of one of the standard utilities could be used in
+place of the cat program that our prankster has deleted.
+However, I think I've demonstrated that isn't possible.
+Let's return to those utilities that can handle arbitrary files, but can't take more than
+one at a time.
+It would be possible to write a shell script to manage any options and arguments, then use
+the utility to do the actual work of sending through the data file by file.
+In my view, TAL would be the best fit because it can take a bare file name as an argument
+and, unlike DD, uses the standard syntax for Unix utilities.
+I have provided a script in the show notes that does just that.
+Unfortunately, it is not something simple that could be typed in from memory.
+So probably it would be easier in most situations to just reinstall cat on your system,
+instead of looking up this script typing it in and saving it where cat used to be.
+It might be tempting to implement this substitute as an alias or shell function rather than
+as a script, but those only exist in the current shell execution environment and its
+sub-shelves and are not inherited by utilities and scripts run by you or others.
+So the easiest way to get it to be used by other scripts, such as Cron jobs, would be
+to save a copy of it on your system where cat normally lives.
+Making sure that the execute file mode bits are set.
+There are certainly other widespread tools such as Pearl that could also be used in place
+of cat.
+However, I wanted to focus only on utilities that are so ubiquitous that they appear in the
+POSIX standard.
+It should be noted that even some of these, such as Compress and UU and Code, aren't always
+present on modern systems.
+Thanks for listening.
+I have a few other topics in mind for Unix Curios.
+Keep an eye out here on Hacker Public Radio for them to appear.
+As mentioned earlier, you should expect there to be a little more time than usual between
+episodes.
+If you have an idea for a topic or want to ask a question, please comment on this episode
+on the HPR website.
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+Today's show was contributed by a HPR listener like yourself.
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.

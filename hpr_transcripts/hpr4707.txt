@@ -1,0 +1,207 @@
+Episode: 4707
+Title: UNIX Curio #12 - expr
+Source: https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4707/hpr4707.mp3
+Transcribed: 2026-12-06 11:57:33 (official HPR transcript)
+
+---
+
+This is Hacker Public Radio Episode 4707, for 2026-08-18
+Today's show is entitled, "UNIX Curio #12 - expr"
+The host is Vance and the duration is 00:24:27
+The flag is Clean, and the license is CC-BY-SA
+The summary is "Another way to do math (and more)"
+Hi there, I'm Vance and welcome to Unix Curio number 12.
+This series is dedicated to exploring little known and occasionally useful, trinkets lurking
+in the dusty corners of Unix-like operating systems.
+arithmetic is something that one would normally expect computers to be able to do.
+With Unix, one could always, of course, rate a program to perform a calculation,
+but for people like me who are bad at programming, it would be nice to have a tool
+that makes things a bit easier.
+First edition Unix in 1971 included such a tool called DC, which stands for Desk Calculator.
+This utility performed integer arithmetic, though later versions can handle real numbers,
+using reverse Polish notation.
+To divide 11 by 4 with this method, instead of entering 11, division symbol 4 equal sign,
+you would key in 11, enter 4, enter, division symbol.
+The very first calculator I ever used, one made by Hewlett Packard, that my father brought
+home from work a few times, employed reverse Polish notation, but I have never gotten used
+to it.
+All the calculators I have made significant use of, and bought for myself, used the more
+common Infix notation, 11, division symbol 4.
+I also prefer computer utilities following that pattern, so I almost never use DC.
+For reasons explained in the rationale for the BC utility, that one is Bravo Charlie in
+the phonetic alphabet.
+DC has not been standardized in POSIX, despite its long tenure.
+However, while it doesn't seem to get a lot of attention, I still would not consider DC
+to be a Unix curio.
+Today it is possible to do integer arithmetic in a standard POSIX shell without any outside
+utilities.
+This is called arithmetic expansion, and is described in references or manual pages for
+many shells.
+It wasn't always this way, however, before a shell was available that supported arithmetic
+expansion, you needed to call another utility for your calculations, and EXPR was one
+of those spelled phonetically that is echo x-ray papa Romeo.
+That program is the Unix curio for this episode.
+Some people might pronounce this name, but I find it awkward to say, so I just spell
+out EXPR the same as I would do with DC.
+Its name is an abbreviation of expression, and it takes arguments representing an expression.
+An expression is formed by combining integers or strings with zero or more operator symbols.
+There is quite a variety of operators.
+Some are mathematical, some perform comparisons, one matches a regular expression, and others
+are used for grouping or logical tests.
+Since we started this episode talking about arithmetic, let's tackle those first.
+The plus sign, hyphen, asterisk, and slash symbols are for performing addition, subtraction,
+multiplication, and division respectively, as is common in many programming and scripting
+languages.
+The percent sign produces the remainder of integer division.
+So EXPR 11 slash 4 would output 2.
+It only does integer calculations.
+The command EXPR 11 percent sign 4 would output 3.
+In this case, the remainder left after 4 is removed from 11 twice.
+Take note that EXPR expects the integers or strings and operators that is given to all
+be separate arguments.
+Running EXPR 11 slash 4 without any spaces between the numerals in the slash would
+just output the string 11 slash 4 because the slash is not treated as being an operator
+there.
+You also need to be careful with characters that have meaning to the shell.
+EXPR 11 asterisk 4 would probably result in an error because the shell will expand the
+asterisk to a list of files in the current directory.
+You would have to use a back slash or quotation marks to quote the asterisk to multiply
+those numbers.
+It is possible for each integer to be preceded by a hyphen with no spaces in between meaning
+the number is negative.
+However, you need to be careful here too.
+The command EXPR $ sine A plus symbol 1 could potentially fail if the value of $ sine A is
+negative 1.
+Some implementations might treat the hyphen 1 as being an option to EXPR.
+Now POSIX does not specify any options for this utility and implementation could add them
+as an extension.
+The safer method is to make sure the variable doesn't appear first.
+EXPR 1 plus sine $ sine A would work as would EXPR back slash left parenthesis
+$ sine A back slash right parenthesis plus sine 1.
+Parentheses can be used for grouping.
+In this example, they just prevent the value of $ sine A from being the first argument.
+Another way to prevent a value from being treated as an option is to put the standard
+to hyphens after EXPR signalling the end of options.
+The result of evaluating the expression is printed to standard output.
+The exit status of EXPR is also set based on the result.
+If the expression is evaluated successfully and the result is not zero or the null string,
+the exit status will be zero.
+The exit status is one if evaluation is successful and results in either zero or the null string.
+When the expression is invalid, the exit status will be two and if some other error occurs,
+it will be greater than two.
+A script using EXPR can therefore potentially take some action depending on its exit status,
+the value it outputs or both.
+The next set of operators recognized by EXPR consists of comparison operators.
+These include equals, does not equal, greater than, greater than or equals, less than,
+and less than or equals, and they work just how you would expect with integers.
+See the show notes for the proper symbols to use.
+If one or both of the arguments are strings, however, instead of doing a numerical comparison,
+the arguments are compared using the collation sequence in the current locale.
+When a comparison is true, EXPR outputs one and returns an exit status of zero.
+If false, it outputs zero and returns a status of one.
+It is important to be careful in the arguments you use.
+10 equals 10.0 would evaluate two false because the period forces a string comparison rather than a numerical one.
+By contrast, 10 equals 010 would evaluate two true.
+Unlike some other utilities, EXPR does not consider a leading zero to mean an octal number.
+All numbers are treated as decimal and standard EXPR has no method for working with any other bases.
+There are also logical operators, though they might not act exactly the way you would expect if you are used to
+other programming languages.
+When an ampersand appears between two expressions, it outputs the result of the first one if both expressions evaluate to something that is not zero or a null string.
+Otherwise, it outputs zero.
+If a vertical line also called a pipe symbol appears between two expressions, it outputs the result of the first one,
+provided it evaluates to something that is not zero or a null string.
+Otherwise, it outputs the evaluation of the second expression if that is not an null string.
+If neither of these are true, it outputs zero.
+As with some other operators, these are significant to the shell, so they need to be quoted.
+I mentioned parentheses before, these can be used for grouping.
+The last operator I will cover is the colon, and it is quite different from the others.
+Instead of performing a mathematical or logical function, it instead performs a regular expression match.
+The expression before the colon is treated as the string to match against, and the expression after the colon is a basic regular expression.
+Be careful, features of extended regular expressions are not available.
+There is one special characteristic to the match.
+It must occur starting at the beginning of the string, as if a circumflex sometimes also called a carrot, appeared at the beginning of the regular expression.
+The colon operator normally returns the number of characters matched by the regular expression.
+So, for example, EXPR extollarsine A, colon dot asterisk minus 1,
+would return the length of the string in dollar sine A.
+The X is used in case dollar sine A happens to be a null string.
+Also, dollar sine left curly bracket, number sine A, right curly bracket, is a more efficient way to return the length of dollar sine A within modern shells.
+However, if the regular expression contains any sub expressions indicated by
+backslash left parentheses and backslash right parentheses with the sub expression in the middle,
+this operator instead returns what is matched by the first sub expression, or a null string if it does not match.
+So, in some cases EXPR could be used in place of another tool, like grep, said, or awk.
+There is one final case wherein integer or string appears without any operators at all.
+In that situation, it is simply output as a string with no calculations comparison or matching it performed.
+It is as if you used echo with a single argument.
+So, why would you want to use EXPR? For mathematical calculations,
+arithmetic expansion will certainly be faster because it happens within the shell.
+While EXPR does give you an exit status, allowing it to be used within shell constructs like
+if and while, it is likely that combining arithmetic expansion with the test utility,
+which is built into many shells, would use fewer resources. However, arithmetic expansion has limits.
+POSICS only requires it to operate on sine long integers. What that means in practice depends
+on the platform you are running on. In contrast, the standard for EXPR does not say anything about
+what range of integers must be supported. Genus version uses arbitrary precision,
+allowing it to represent very huge integers like BC does.
+The implementations of EXPR included with free BSD 15.0, net BSD 10.1, and open Indiana 2025.10,
+all use a 64-bit sine representation, at least on the virtual machine that I tested.
+While on free BSD and net BSD and error results, when the limit it can faithfully represent
+is exceeded, the open Indiana version just overflows and returns an incorrect value.
+So, one cannot depend on EXPR, providing any extra capabilities, then shell arithmetic expansion,
+unless the exact implementation is known. If EXPR can't be relied on for
+any improvements in arithmetic relative to other tools, what about comparisons?
+For numerical comparisons, test offers the same set of options that EXPR does.
+When it comes to strings, the POSIC standard only added less than and greater than operators
+to the test utility in 2024. Earlier versions just offered equals and does not equal,
+so EXPR guaranteed more functionality up until just recently.
+There is a semantic difference between how equals and does not equal in the two utilities behave
+with strings. In test, those operators mean is or is not identical.
+While in EXPR, they mean co-lates or does not co-late the same in the current local.
+I have to say that it is unclear to me how co-lates the same is applied in practice.
+Some examples I tried did not reflect what I expected.
+See the show notes for more details on that.
+If this is important to you, there is no way to get the other behavior,
+under standard POSICs with either of these utilities, so you have to choose the right one.
+Another difference is that test has two separate sets of comparison operators.
+One set does numerical comparisons and the other does string comparisons.
+Normally in a script, you would want to be as explicit as possible about the type of comparison you want.
+However, there might be circumstances where you want the type of comparison to depend on what
+the two values are. That is how EXPR works, so in that situation, you might want to use it instead.
+It would be possible to use a case construct in the show to choose based on the values,
+whether to use the arithmetic or string comparison operators with test,
+but EXPR does that for you automatically.
+See the appendix in the show notes for an example of duplicating its behavior.
+For matching using the colon operator, EXPR offers a syntax that is slightly less flexible than
+grep. On some systems, EXPR can be a smaller binary, but at most I've seen it be about 80
+kilobytes smaller, so that's unlikely to be a real savings in practice.
+To get the length of a regular expression match, one could use the match function of oc instead.
+The ability of EXPR to return a sub-expression match is neat, but said can also accomplish that.
+The EXPR utility first appeared in a version of Unix called the Programmer's Workbench 1.0
+released in 1977. From there, it made its way into 1979's 7th edition Unix,
+which is where the test utility made its first appearance.
+The overlap between the capabilities of the two utilities seems a little strange to me,
+but I haven't dug into details of the history. Perhaps they were developed separately and just
+happened to me in 7th edition. It took substantially longer for arithmetic to be a feature built
+directly into the show, at least on versions of Unix from Bell Laboratories and AT&T.
+The corn shell included with 8th edition Unix in 1985 offered it with the let-key word
+or double parentheses syntax, but these have not been adopted by POSIX.
+I couldn't track down exactly when the standard shell gained these syntax dollar sign
+double parentheses for arithmetic expansion used today. It was not present in 1989's
+10th edition Unix, but did appear in the Open Group's CIE specification from 1994.
+That's a standard that existed alongside POSIX. So presumably that showed up somewhere in between.
+Separately, BSD's C-Shell included arithmetic expressions from its first appearance in
+2 BSD in 1979, very much in line with that shell adopting syntax from the C programming language.
+So the concept was not new.
+My overall conclusion is that almost everything that EXPR does can be performed with another
+better known utility. The exception would be the way the equals and does not equal
+operators behave, which to my knowledge isn't duplicated by another standard program.
+In some cases using a different utility would require a bit more complex work.
+So if your script didn't already call that utility, you might be better off with EXPR instead.
+I am unlikely to start making much use of it, but still enjoy the fact that I learned a bit more about it.
+Thanks for listening. The next Unix Curio will be about possible replacements for the cat utility.
+Keep an eye out here on Hacker Public Radio for it to appear.
+If you have an idea for a topic or want to ask a question,
+please comment on this episode on the HPR website.
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+Today's show was contributed by a HPR listener like yourself.
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.
