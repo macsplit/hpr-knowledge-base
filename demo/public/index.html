@@ -55,6 +55,12 @@
     border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
   }
   .tool b { font-weight: 600; color: var(--ink); }
+  .actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .action {
+    font: inherit; font-size: 0.8rem; cursor: pointer; color: var(--muted);
+    background: none; border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px;
+  }
+  .action:hover { color: var(--ink); border-color: var(--accent); }
   .thinking { color: var(--muted); font-style: italic; }
   .error { color: #b3261e; }
   .intro { color: var(--muted); margin: 8px 0 14px; }
@@ -299,12 +305,59 @@ async function ask(question) {
   }
   if (answer.trim() && !failed) {
     history.push({ role: 'assistant', content: answer.trim() });
+    bubble.appendChild(answerActions(question.trim(), answer.trim()));
   } else {
     history.pop(); // keep user/assistant turns paired
   }
   busy = false; sendBtn.disabled = false;
   scrollDown();
   input.focus();
+}
+
+// --- copy / download ------------------------------------------------------
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('copy failed');
+}
+
+function downloadMarkdown(question, answer) {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const slug = question.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'answer';
+  const body = `# ${question.replace(/\s+/g, ' ')}\n\n${answer}\n\n---\n\n_From the HPR Knowledge Base demo, ${now.toISOString().slice(0, 10)}._\n`;
+  const url = URL.createObjectURL(new Blob([body], { type: 'text/markdown;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `hpr-${slug}-${stamp}.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function answerActions(question, answer) {
+  const bar = document.createElement('div');
+  bar.className = 'actions';
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button'; copyBtn.className = 'action'; copyBtn.textContent = 'Copy';
+  copyBtn.addEventListener('click', async () => {
+    try { await copyText(answer); copyBtn.textContent = 'Copied ✓'; }
+    catch { copyBtn.textContent = 'Copy failed'; }
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+  });
+  const dlBtn = document.createElement('button');
+  dlBtn.type = 'button'; dlBtn.className = 'action'; dlBtn.textContent = 'Download .md';
+  dlBtn.addEventListener('click', () => downloadMarkdown(question, answer));
+  bar.append(copyBtn, dlBtn);
+  return bar;
 }
 
 function autosize() {
